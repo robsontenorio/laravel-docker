@@ -38,3 +38,11 @@ if [ -d "vendor/laravel/horizon" ]; then
 else
   warning_msg "Skiping Laravel Horizon. If you want to use Horizon, make sure to restart the container after installing it."
 fi
+
+# Queue Worker if does not use Horizon
+if [ "$RUN_DEPLOY" = "true" ] && [ -d "vendor/laravel" ] && [ ! -d "vendor/laravel/horizon" ]; then
+    php artisan queue:work --sleep=3 --tries=3 > /dev/null 2>&1 &
+    success_msg "Laravel Queue Worker started."
+else
+  warning_msg "Skiping Laravel Queue Worker. Start it on localhost with: php artisan schedule:work."
+fi
